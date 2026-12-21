@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Aditya Raj Singh" }]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["numpy>=1.24"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -23,9 +23,11 @@ dev = ["pytest>=8", "ruff>=0.15", "mypy>=1.10", "pre-commit>=3.5"]
 [project.urls]
 Repository = "https://github.com/adityarajsingh1/semantic-cache"
 
-# providers in other packages register here, e.g.
+# providers and embedders in other packages register here, e.g.
 #   [project.entry-points."semantic_cache.providers"]
 #   my_provider = "my_package.module:MyProvider"
+#   [project.entry-points."semantic_cache.embedders"]
+#   my_embedder = "my_package.module:MyEmbedder"
 
 [tool.setuptools.packages.find]
 include = ["semantic_cache*"]

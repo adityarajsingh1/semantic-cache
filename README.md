@@ -11,8 +11,9 @@ Just started. What exists so far:
 - **An exact-match cache** that ignores case, spacing and trailing punctuation. It's the baseline: anything the semantic version adds has to beat it.
 - **A wrapper** (`CachedLLM`) that answers from the cache when it can and keeps count of hits, tokens and provider time saved.
 - **A provider interface** with one `complete()` method, and a fake LLM so everything runs without an API key.
+- **Embedders and a vector store**: a default embedder that needs no model download, and an in-memory store with cosine search, kept separate per request context.
 
-Semantic matching, the labelled dataset and the measurements come next.
+The cache doesn't use the embeddings yet. Semantic lookup, the labelled dataset and the measurements come next.
 
 ## Trying it
 
@@ -31,6 +32,37 @@ llm.stats.hit_rate  # 0.5
 ```
 
 Two requests only share an answer when everything except the question matches: the model, the settings, the system prompt and any earlier turns. The same question under a different system prompt is a different request. Requests with a temperature above 0 aren't cached by default, since their answers are meant to vary. Pass `max_temperature` to change that.
+
+## Embeddings
+
+To find questions that mean the same thing, each question becomes a vector, and similar questions should get vectors pointing the same way. The default `HashingEmbedder` hashes words, word pairs and pieces of words into a 4,096-number vector. It needs no model download, no training and no network, and the same text gives the same vector in any process, so a saved cache keeps working.
+
+It's a weak notion of meaning, and these real scores show where it breaks:
+
+| question | compared with | similarity |
+|---|---|---|
+| How do I reset my password? | how do i reset my pasword | 0.83 |
+| How do I reset my password? | password reset steps | 0.44 |
+| How do I reset my password? | forgot my password, what now? | 0.38 |
+| How do I reset my password? | What's the weather in Berlin? | 0.00 |
+| How do I cancel my order? | How do I cancel my subscription? | **0.78** |
+
+Typos and rewordings that share words score well. But the last row is the trap this project is about: two questions that differ in one word, need different answers, and score higher than real rewordings. No threshold separates those cases cleanly, so the plan is to measure on labelled pairs instead of guessing, and to let a real embedding model plug in through the same interface:
+
+```python
+from semantic_cache.embedders import register_embedder
+
+
+@register_embedder("my-model")
+class MyEmbedder:
+    name = "my-model"
+    dim = 384
+
+    def embed(self, texts):  # one L2-normalised row per text
+        ...
+```
+
+Vectors go in an `InMemoryStore`, which searches with one matrix product. That's simple and fast enough for tens of thousands of cached questions. Each request context (model, settings, system prompt) gets its own namespace, so a search can't return an answer given under a different system prompt.
 
 ## Development
 
