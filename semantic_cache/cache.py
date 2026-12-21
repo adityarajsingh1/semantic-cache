@@ -1,0 +1,151 @@
+"""
+The cache and the wrapper that puts it in front of an LLM.
+
+This first version only matches a question that's the same once case, spacing and the final
+punctuation are ignored ("What is RAG?" and "what is rag"). It's the baseline the semantic
+version will be measured against: anything semantic matching adds has to beat it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+import unicodedata
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from semantic_cache.providers import Completion, Provider, Request
+
+_SPACES = re.compile(r"\s+")
+_TRAILING = re.compile(r"[\s?!.,;:]+$")
+
+
+def normalize(text: str) -> str:
+    """Case, spacing, unicode forms and trailing punctuation don't change what's being asked."""
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return _TRAILING.sub("", _SPACES.sub(" ", text).strip())
+
+
+def context_key(request: Request) -> str:
+    """Identifies everything about a request except its question: model, settings and the other
+    messages. Answers are only shared between requests with the same context key."""
+    data = {
+        "model": request.model,
+        "temperature": request.temperature,
+        "max_tokens": request.max_tokens,
+        "context": [[m.role, m.content] for m in request.context],
+    }
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def exact_key(request: Request) -> str:
+    return f"{context_key(request)}:{normalize(request.question)}"
+
+
+@dataclass(frozen=True)
+class Entry:
+    question: str
+    completion: Completion
+    created_at: float
+
+
+class Cache(Protocol):
+    def get(self, request: Request) -> Entry | None: ...
+
+    def put(self, request: Request, completion: Completion) -> None: ...
+
+    def __len__(self) -> int: ...
+
+
+class ExactCache:
+    """Matches normalized questions exactly. Keeps the `max_entries` most recently used answers."""
+
+    def __init__(self, max_entries: int = 10_000) -> None:
+        if max_entries < 1:
+            raise ValueError("max_entries must be at least 1")
+        self.max_entries = max_entries
+        self._entries: OrderedDict[str, Entry] = OrderedDict()
+
+    def get(self, request: Request) -> Entry | None:
+        key = exact_key(request)
+        entry = self._entries.get(key)
+        if entry is not None:
+            self._entries.move_to_end(key)
+        return entry
+
+    def put(self, request: Request, completion: Completion) -> None:
+        key = exact_key(request)
+        self._entries[key] = Entry(request.question, completion, time.time())
+        self._entries.move_to_end(key)
+        while len(self._entries) > self.max_entries:
+            self._entries.popitem(last=False)
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+
+@dataclass
+class Stats:
+    requests: int = 0
+    hits: int = 0
+    # tokens and provider time the hits would have cost, going by the cached answers
+    tokens_saved: int = 0
+    provider_ms_saved: float = 0.0
+    # time spent looking things up in the cache, hits and misses alike
+    lookup_ms: float = 0.0
+
+    @property
+    def misses(self) -> int:
+        return self.requests - self.hits
+
+    @property
+    def hit_rate(self) -> float:
+        return self.hits / self.requests if self.requests else 0.0
+
+
+@dataclass(frozen=True)
+class Answer:
+    completion: Completion
+    hit: bool
+    # the question the cached answer was for, on a hit
+    matched: str | None = None
+    lookup_ms: float = 0.0
+
+
+@dataclass
+class CachedLLM:
+    """An LLM with a cache in front: answers from the cache when it can, otherwise asks the
+    provider and stores the answer."""
+
+    provider: Provider
+    cache: Cache = field(default_factory=ExactCache)
+    # answers to requests above this temperature are meant to vary, so they aren't cached by default
+    max_temperature: float = 0.0
+    stats: Stats = field(default_factory=Stats)
+
+    def cacheable(self, request: Request) -> bool:
+        return bool(request.question.strip()) and request.temperature <= self.max_temperature
+
+    def complete(self, request: Request) -> Answer:
+        self.stats.requests += 1
+        if not self.cacheable(request):
+            return Answer(self.provider.complete(request), hit=False)
+        start = time.perf_counter()
+        entry = self.cache.get(request)
+        lookup_ms = (time.perf_counter() - start) * 1000
+        self.stats.lookup_ms += lookup_ms
+        if entry is not None:
+            c = entry.completion
+            self.stats.hits += 1
+            self.stats.tokens_saved += c.input_tokens + c.output_tokens
+            self.stats.provider_ms_saved += c.latency_ms
+            return Answer(c, hit=True, matched=entry.question, lookup_ms=lookup_ms)
+        completion = self.provider.complete(request)
+        self.cache.put(request, completion)
+        return Answer(completion, hit=False, lookup_ms=lookup_ms)
+
+    def ask(self, question: str, system: str | None = None, model: str = "default") -> Answer:
+        return self.complete(Request.ask(question, system=system, model=model))
