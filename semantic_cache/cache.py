@@ -55,10 +55,45 @@ class Entry:
     similarity: float = 1.0
 
 
+@dataclass(frozen=True)
+class Candidate:
+    """A cached question the lookup considered."""
+
+    question: str
+    similarity: float
+    age_seconds: float
+    expired: bool = False
+
+
+@dataclass(frozen=True)
+class Explanation:
+    question: str
+    # "exact hit", "similar hit", "miss" or "not cached"
+    decision: str
+    reason: str
+    threshold: float | None = None
+    candidates: tuple[Candidate, ...] = ()
+
+    @property
+    def hit(self) -> bool:
+        return self.decision.endswith("hit")
+
+    def __str__(self) -> str:
+        lines = [f"{self.decision}: {self.reason}"]
+        for c in self.candidates:
+            note = " (expired)" if c.expired else ""
+            lines.append(f"  {c.similarity:.3f}  {c.question!r}, cached {c.age_seconds:.0f}s ago{note}")
+        return "\n".join(lines)
+
+
 class Cache(Protocol):
     def get(self, request: Request) -> Entry | None: ...
 
     def put(self, request: Request, completion: Completion) -> None: ...
+
+    def explain(self, request: Request, k: int = 3) -> Explanation:
+        """What `get` would decide for this request, and why, without changing the cache."""
+        ...
 
     def __len__(self) -> int: ...
 
@@ -78,6 +113,18 @@ class ExactCache:
         if entry is not None:
             self._entries.move_to_end(key)
         return entry
+
+    def explain(self, request: Request, k: int = 3) -> Explanation:
+        entry = self._entries.get(exact_key(request))
+        if entry is None:
+            return Explanation(request.question, "miss", "no cached question matches it exactly")
+        age = time.time() - entry.created_at
+        return Explanation(
+            request.question,
+            "exact hit",
+            "the same question was cached, ignoring case, spacing and trailing punctuation",
+            candidates=(Candidate(entry.question, 1.0, age),),
+        )
 
     def put(self, request: Request, completion: Completion) -> None:
         key = exact_key(request)
@@ -152,6 +199,19 @@ class CachedLLM:
         completion = self.provider.complete(request)
         self.cache.put(request, completion)
         return Answer(completion, hit=False, lookup_ms=lookup_ms)
+
+    def explain(self, request: Request, k: int = 3) -> Explanation:
+        """What `complete` would do with this request from the cache, and why. Changes nothing."""
+        if not request.question.strip():
+            return Explanation(request.question, "not cached", "there's no question to look up")
+        if request.temperature > self.max_temperature:
+            return Explanation(
+                request.question,
+                "not cached",
+                f"temperature {request.temperature:g} is above max_temperature {self.max_temperature:g}, "
+                "so the answer is meant to vary",
+            )
+        return self.cache.explain(request, k)
 
     def ask(self, question: str, system: str | None = None, model: str = "default") -> Answer:
         return self.complete(Request.ask(question, system=system, model=model))

@@ -21,7 +21,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 
-from semantic_cache.cache import Entry, context_key, exact_key
+from semantic_cache.cache import Candidate, Entry, Explanation, context_key, exact_key
 from semantic_cache.embedders import Embedder, HashingEmbedder, Vectors
 from semantic_cache.providers import Completion, Request
 from semantic_cache.stores import InMemoryStore, VectorStore
@@ -89,6 +89,37 @@ class SemanticCache:
             if entry is not None:
                 return Entry(entry.question, entry.completion, entry.created_at, similarity=match.score)
         return None
+
+    def explain(self, request: Request, k: int = 3) -> Explanation:
+        q = request.question
+        now = self.clock()
+        exact = self._entries.get(exact_key(request))
+        if exact is not None and not self.expired(exact[0]):
+            return Explanation(
+                q,
+                "exact hit",
+                "the same question was cached, ignoring case, spacing and trailing punctuation",
+                self.threshold,
+                (Candidate(exact[0].question, 1.0, now - exact[0].created_at),),
+            )
+        matches = self.store.search(self._embed(q), k=max(k, 5), namespace=context_key(request))
+        candidates = []
+        for m in matches:
+            entry, _ = self._entries[m.id]
+            candidates.append(Candidate(entry.question, m.score, now - entry.created_at, self.expired(entry)))
+        shown = tuple(candidates[:k])
+        live = [c for c in candidates if not c.expired]
+        if not candidates:
+            return Explanation(q, "miss", "nothing is cached in this context yet", self.threshold)
+        if not live:
+            return Explanation(q, "miss", "every similar cached answer has expired", self.threshold, shown)
+        best = live[0]
+        score, limit = f"{best.similarity:.3f}", f"{self.threshold:g}"
+        if best.similarity >= self.threshold:
+            reason = f"{best.question!r} scores {score}, at or above the threshold {limit}"
+            return Explanation(q, "similar hit", reason, self.threshold, shown)
+        reason = f"the closest cached question scores {score}, below the threshold {limit}"
+        return Explanation(q, "miss", reason, self.threshold, shown)
 
     def put(self, request: Request, completion: Completion) -> None:
         key = exact_key(request)

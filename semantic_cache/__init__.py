@@ -1,6 +1,6 @@
 """Stop paying twice for the same LLM answer."""
 
-from semantic_cache.cache import Answer, CachedLLM, ExactCache, Stats, normalize
+from semantic_cache.cache import Answer, CachedLLM, ExactCache, Explanation, Stats, normalize
 from semantic_cache.providers import Completion, Message, Request, get_provider
 from semantic_cache.semantic import SemanticCache
 
@@ -11,6 +11,7 @@ __all__ = [
     "CachedLLM",
     "Completion",
     "ExactCache",
+    "Explanation",
     "Message",
     "Request",
     "SemanticCache",

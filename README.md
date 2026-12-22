@@ -14,6 +14,7 @@ Just started. What exists so far:
 - **Embedders and a vector store**: a default embedder that needs no model download, and an in-memory store with cosine search, kept separate per request context.
 
 - **A semantic cache** (`SemanticCache`) that serves a cached answer when a cached question in the same context is similar enough, above a threshold. Answers can expire (`ttl_seconds`), and the least recently used are dropped past `max_entries`.
+- **`explain`**, which says what the cache would do with a request and why: which cached questions it compared, their scores, and whether they had expired. It changes nothing.
 
 The default threshold (0.85) is a cautious guess, not a measured value. The labelled dataset and the measurements that should replace it come next.
 
