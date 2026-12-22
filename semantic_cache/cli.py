@@ -1,0 +1,62 @@
+"""The `semantic-cache` command: try the matching on your own questions without writing code."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from semantic_cache import __version__
+from semantic_cache.embedders import available_embedders, get_embedder, similarity
+from semantic_cache.providers import Completion, Request
+from semantic_cache.semantic import DEFAULT_THRESHOLD, SemanticCache
+
+
+def read_questions(path: str) -> list[str]:
+    """One question per line; blank lines and lines starting with # are skipped."""
+    text = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
+    return [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+
+
+def similarity_cmd(args: argparse.Namespace) -> int:
+    print(f"{similarity(get_embedder(args.embedder), args.a, args.b):.3f}")
+    return 0
+
+
+def explain_cmd(args: argparse.Namespace) -> int:
+    cache = SemanticCache(get_embedder(args.embedder), threshold=args.threshold)
+    for q in read_questions(args.known):
+        cache.put(Request.ask(q), Completion(f"(cached answer to {q!r})", "none"))
+    print(cache.explain(Request.ask(args.question), k=args.k))
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="semantic-cache",
+        description="Answer repeated questions from a cache, even when they're reworded.",
+    )
+    parser.add_argument("--version", action="version", version=f"semantic-cache {__version__}")
+    parser.add_argument("--embedder", default="hashing", help=f"one of: {', '.join(available_embedders())}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("similarity", help="how similar two questions are, from -1 to 1")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.set_defaults(func=similarity_cmd)
+
+    p = sub.add_parser("explain", help="would this question hit a cache of these questions, and why")
+    p.add_argument("question")
+    p.add_argument("--known", required=True, help="a file of cached questions, one per line (- for stdin)")
+    p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
+    p.add_argument("-k", type=int, default=3, help="how many of the closest questions to show (default 3)")
+    p.set_defaults(func=explain_cmd)
+
+    args = parser.parse_args(argv)
+    try:
+        code: int = args.func(args)
+    except (OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    return code

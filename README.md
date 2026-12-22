@@ -36,6 +36,38 @@ llm.stats.hit_rate  # 0.5
 
 Two requests only share an answer when everything except the question matches: the model, the settings, the system prompt and any earlier turns. The same question under a different system prompt is a different request. Requests with a temperature above 0 aren't cached by default, since their answers are meant to vary. Pass `max_temperature` to change that.
 
+## Semantic lookup
+
+```python
+from semantic_cache import CachedLLM, SemanticCache
+from semantic_cache.providers.fake import FakeLLM
+
+llm = CachedLLM(FakeLLM(), SemanticCache(threshold=0.85, ttl_seconds=3600))
+llm.ask("How do I reset my password?")
+answer = llm.ask("how do I reset my password now")
+answer.hit, answer.matched, round(answer.similarity, 2)
+# (True, 'How do I reset my password?', 0.93)
+```
+
+A lookup tries an exact match first, since that's free and always right. Otherwise it takes the nearest cached question in the same context and serves its answer if the similarity is at least the threshold. Expired answers are skipped, so a stale answer isn't served through a similar question either.
+
+To see why something hit or missed, ask the cache rather than guessing. The `semantic-cache` command does the same for a file of questions, one per line:
+
+```console
+$ semantic-cache explain "How do I cancel my subscription?" --known questions.txt
+miss: the closest cached question scores 0.780, below the threshold 0.85
+  0.780  'How do I cancel my order?', cached 0s ago
+  0.555  'How do I reset my password?', cached 0s ago
+  0.000  'What are your opening hours?', cached 0s ago
+
+$ semantic-cache explain "how do i reset my pasword" --known questions.txt -k 2
+miss: the closest cached question scores 0.828, below the threshold 0.85
+  0.828  'How do I reset my password?', cached 0s ago
+  0.571  'How do I cancel my order?', cached 0s ago
+```
+
+Those two misses pull in opposite directions. The first is right: a different question that looks alike. The second is a typo of a cached question, and the cache should have served it. Lowering the threshold to 0.8 fixes the typo and still keeps the subscription question out, but only just. That's two examples, not evidence. The threshold should come from measuring false hits and missed hits on labelled pairs, which is the next step. From Python, it's `llm.explain(request)`.
+
 ## Embeddings
 
 To find questions that mean the same thing, each question becomes a vector, and similar questions should get vectors pointing the same way. The default `HashingEmbedder` hashes words, word pairs and pieces of words into a 4,096-number vector. It needs no model download, no training and no network, and the same text gives the same vector in any process, so a saved cache keeps working.
