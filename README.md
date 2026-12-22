@@ -13,7 +13,7 @@ Just started. What exists so far:
 - **A provider interface** with one `complete()` method, and a fake LLM so everything runs without an API key.
 - **Embedders and a vector store**: a default embedder that needs no model download, and an in-memory store with cosine search, kept separate per request context.
 
-- **A semantic cache** (`SemanticCache`) that serves a cached answer when a cached question in the same context is similar enough, above a threshold.
+- **A semantic cache** (`SemanticCache`) that serves a cached answer when a cached question in the same context is similar enough, above a threshold. Answers can expire (`ttl_seconds`), and the least recently used are dropped past `max_entries`.
 
 The default threshold (0.85) is a cautious guess, not a measured value. The labelled dataset and the measurements that should replace it come next.
 
