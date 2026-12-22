@@ -1,9 +1,10 @@
 """
 The cache and the wrapper that puts it in front of an LLM.
 
-This first version only matches a question that's the same once case, spacing and the final
+`ExactCache` only matches a question that's the same once case, spacing and the final
 punctuation are ignored ("What is RAG?" and "what is rag"). It's the baseline the semantic
-version will be measured against: anything semantic matching adds has to beat it.
+cache (`semantic_cache.semantic`) is measured against: anything semantic matching adds has to
+beat it.
 """
 
 from __future__ import annotations
@@ -50,6 +51,8 @@ class Entry:
     question: str
     completion: Completion
     created_at: float
+    # how close the cached question was to the one asked: 1.0 for an exact match
+    similarity: float = 1.0
 
 
 class Cache(Protocol):
@@ -110,8 +113,9 @@ class Stats:
 class Answer:
     completion: Completion
     hit: bool
-    # the question the cached answer was for, on a hit
+    # the question the cached answer was for, on a hit, and how similar it was to this one
     matched: str | None = None
+    similarity: float | None = None
     lookup_ms: float = 0.0
 
 
@@ -142,7 +146,9 @@ class CachedLLM:
             self.stats.hits += 1
             self.stats.tokens_saved += c.input_tokens + c.output_tokens
             self.stats.provider_ms_saved += c.latency_ms
-            return Answer(c, hit=True, matched=entry.question, lookup_ms=lookup_ms)
+            return Answer(
+                c, hit=True, matched=entry.question, similarity=entry.similarity, lookup_ms=lookup_ms
+            )
         completion = self.provider.complete(request)
         self.cache.put(request, completion)
         return Answer(completion, hit=False, lookup_ms=lookup_ms)
