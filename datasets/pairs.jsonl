@@ -76,3 +76,72 @@
 {"id": "general-037", "a": "What's the best way to learn a language?", "b": "How do I get a refund?", "same": false, "kind": "unrelated", "domain": "general"}
 {"id": "general-038", "a": "Who painted the Mona Lisa?", "b": "mona lisa painter", "same": true, "kind": "paraphrase", "domain": "general"}
 {"id": "general-039", "a": "Who painted the Mona Lisa?", "b": "Where is the Mona Lisa?", "same": false, "kind": "related", "domain": "general"}
+{"id": "tech-001", "a": "How do I reverse a list in Python?", "b": "python reverse a list", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-002", "a": "How do I reverse a list in Python?", "b": "How do I reverse a string in Python?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-003", "a": "How do I reverse a list in Python?", "b": "How do I reverse a list in JavaScript?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-004", "a": "How do I add an index in Postgres?", "b": "create index postgresql", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-005", "a": "How do I add an index in Postgres?", "b": "How do I add an index in MySQL?", "same": false, "kind": "near-miss", "domain": "tech", "note": "the syntax is close; the options and locking aren't"}
+{"id": "tech-006", "a": "How do I undo the last git commit?", "b": "git undo last commit", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-007", "a": "How do I undo the last git commit?", "b": "how do i undo the last git comit", "same": true, "kind": "typo", "domain": "tech"}
+{"id": "tech-008", "a": "How do I undo the last git commit but keep my changes?", "b": "How do I undo the last git commit and throw away my changes?", "same": false, "kind": "near-miss", "domain": "tech", "note": "reset --soft vs reset --hard"}
+{"id": "tech-009", "a": "How do I undo the last git commit?", "b": "How do I undo the last git push?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-010", "a": "What's the difference between a list and a tuple in Python?", "b": "python list vs tuple", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-011", "a": "How do I check which version of Node I have?", "b": "node version command", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-012", "a": "How do I check which version of Node I have?", "b": "How do I upgrade Node?", "same": false, "kind": "related", "domain": "tech"}
+{"id": "tech-013", "a": "How do I exit vim?", "b": "how to quit vim", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-014", "a": "How do I exit vim?", "b": "How do I exit vim without saving?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-015", "a": "Why is my Docker container exiting immediately?", "b": "docker container stops right after starting", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-016", "a": "How do I list all running Docker containers?", "b": "How do I list all Docker containers, including stopped ones?", "same": false, "kind": "near-miss", "domain": "tech", "note": "docker ps vs docker ps -a"}
+{"id": "tech-017", "a": "How do I read a CSV file with pandas?", "b": "pandas load csv", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-018", "a": "How do I read a CSV file with pandas?", "b": "How do I write a CSV file with pandas?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-019", "a": "What does HTTP status 404 mean?", "b": "what is a 404 error", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-020", "a": "What does HTTP status 404 mean?", "b": "What does HTTP status 403 mean?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-021", "a": "How do I center a div in CSS?", "b": "css center a div horizontally and vertically", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-022", "a": "How do I center a div in CSS?", "b": "how do i centre a div in css", "same": true, "kind": "typo", "domain": "tech", "note": "British spelling, same question"}
+{"id": "tech-023", "a": "How do I make a GET request in Python?", "b": "python http get request", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-024", "a": "How do I make a GET request in Python?", "b": "How do I make a POST request in Python?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-025", "a": "What's the time complexity of binary search?", "b": "binary search big O", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-026", "a": "What's the time complexity of binary search?", "b": "What's the time complexity of linear search?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-027", "a": "How do I install a specific version of a package with pip?", "b": "pip install exact version", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-028", "a": "How do I generate an SSH key?", "b": "create ssh keypair", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-029", "a": "How do I generate an SSH key?", "b": "How do I add an SSH key to GitHub?", "same": false, "kind": "related", "domain": "tech"}
+{"id": "tech-030", "a": "Is Python pass by reference?", "b": "does python pass arguments by value or reference", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-031", "a": "How do I delete a branch in git?", "b": "git remove local branch", "same": true, "kind": "paraphrase", "domain": "tech", "note": "most people asking mean the local branch"}
+{"id": "tech-032", "a": "How do I delete a local branch in git?", "b": "How do I delete a remote branch in git?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-033", "a": "How do I sort a dictionary by value in Python?", "b": "python sort dict by values", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-034", "a": "How do I sort a dictionary by value in Python?", "b": "How do I sort a dictionary by key in Python?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-035", "a": "How do I fix 'permission denied' when running a shell script?", "b": "bash script permission denied", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-036", "a": "What port does PostgreSQL use by default?", "b": "default postgres port", "same": true, "kind": "paraphrase", "domain": "tech"}
+{"id": "tech-037", "a": "What port does PostgreSQL use by default?", "b": "What port does MySQL use by default?", "same": false, "kind": "near-miss", "domain": "tech"}
+{"id": "tech-038", "a": "What's a good name for my cat?", "b": "How do I exit vim?", "same": false, "kind": "unrelated", "domain": "tech"}
+{"id": "travel-001", "a": "Do I need a visa to visit Japan?", "b": "is a visa required for japan", "same": true, "kind": "paraphrase", "domain": "travel", "note": "the right answer depends on the asker's passport, as it does for both"}
+{"id": "travel-002", "a": "Do I need a visa to visit Japan?", "b": "Do I need a visa to visit China?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-003", "a": "What's the best time of year to visit Iceland?", "b": "when should i go to iceland", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-004", "a": "What's the best time of year to visit Iceland?", "b": "What's the best time of year to see the northern lights in Iceland?", "same": false, "kind": "near-miss", "domain": "travel", "note": "summer is popular, but there are no northern lights in the midnight sun"}
+{"id": "travel-005", "a": "How much liquid can I take in hand luggage?", "b": "liquids allowed in carry on", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-006", "a": "How much liquid can I take in hand luggage?", "b": "how much liquid can i take in hand lugage", "same": true, "kind": "typo", "domain": "travel"}
+{"id": "travel-007", "a": "How much liquid can I take in hand luggage?", "b": "How much liquid can I take in checked luggage?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-008", "a": "Can I bring a power bank on a plane?", "b": "are power banks allowed on flights", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-009", "a": "Can I bring a power bank in checked luggage?", "b": "Can I bring a power bank in hand luggage?", "same": false, "kind": "near-miss", "domain": "travel", "note": "usually not in checked, yes in hand luggage"}
+{"id": "travel-010", "a": "How do I get from the airport to the city centre in Lisbon?", "b": "lisbon airport to city center", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-011", "a": "How do I get from the airport to the city centre in Lisbon?", "b": "How do I get from the airport to the city centre in Porto?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-012", "a": "Do I need to tip in restaurants in Germany?", "b": "tipping in german restaurants", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-013", "a": "Do I need to tip in restaurants in Germany?", "b": "Do I need to tip in restaurants in the US?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-014", "a": "What plug do they use in the UK?", "b": "uk plug type", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-015", "a": "What plug do they use in the UK?", "b": "What voltage do they use in the UK?", "same": false, "kind": "related", "domain": "travel"}
+{"id": "travel-016", "a": "Is tap water safe to drink in Mexico?", "b": "can you drink the tap water in mexico", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-017", "a": "Is tap water safe to drink in Mexico?", "b": "Is tap water safe to drink in Spain?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-018", "a": "How early should I arrive for an international flight?", "b": "how long before an international flight should i get to the airport", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-019", "a": "How early should I arrive for an international flight?", "b": "How early should I arrive for a domestic flight?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-020", "a": "What's the cheapest day to fly?", "b": "which day of the week are flights cheapest", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-021", "a": "Can I cancel my hotel booking for free?", "b": "free cancellation hotel", "same": true, "kind": "paraphrase", "domain": "travel", "note": "a generic policy answer; the specific booking's terms still decide"}
+{"id": "travel-022", "a": "What should I pack for a week in Norway in winter?", "b": "What should I pack for a week in Norway in summer?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-023", "a": "Do I need travel insurance for Europe?", "b": "is travel insurance necessary for a europe trip", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-024", "a": "How do I get a refund for a delayed flight in the EU?", "b": "compensation for delayed flight eu", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-025", "a": "How do I get a refund for a delayed flight in the EU?", "b": "How do I get a refund for a cancelled flight in the EU?", "same": false, "kind": "near-miss", "domain": "travel", "note": "different rules apply to delays and cancellations"}
+{"id": "travel-026", "a": "What currency does Switzerland use?", "b": "swiss currency", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-027", "a": "What currency does Switzerland use?", "b": "What currency does Sweden use?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-028", "a": "How do I say thank you in Japanese?", "b": "thank you in japanese", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-029", "a": "How do I say thank you in Japanese?", "b": "How do I say please in Japanese?", "same": false, "kind": "near-miss", "domain": "travel"}
+{"id": "travel-030", "a": "Is Rome walkable?", "b": "can you get around rome on foot", "same": true, "kind": "paraphrase", "domain": "travel"}
+{"id": "travel-031", "a": "Is Rome walkable?", "b": "How do I get a refund for my order?", "same": false, "kind": "unrelated", "domain": "travel"}
