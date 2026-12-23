@@ -16,7 +16,9 @@ Just started. What exists so far:
 - **A semantic cache** (`SemanticCache`) that serves a cached answer when a cached question in the same context is similar enough, above a threshold. Answers can expire (`ttl_seconds`), and the least recently used are dropped past `max_entries`.
 - **`explain`**, which says what the cache would do with a request and why: which cached questions it compared, their scores, and whether they had expired. It changes nothing.
 
-The default threshold (0.85) is a cautious guess, not a measured value. The labelled dataset and the measurements that should replace it come next.
+- **147 hand-labelled question pairs** saying whether one cached answer is right for both questions, a third of them near-misses that look alike but need different answers. `semantic-cache dataset` checks and counts them.
+
+The default threshold (0.85) is still a cautious guess, not a measured value. Measuring hit rate and false hits on the pairs, which should replace it, comes next.
 
 ## Trying it
 
@@ -67,6 +69,27 @@ miss: the closest cached question scores 0.828, below the threshold 0.85
 ```
 
 Those two misses pull in opposite directions. The first is right: a different question that looks alike. The second is a typo of a cached question, and the cache should have served it. Lowering the threshold to 0.8 fixes the typo and still keeps the subscription question out, but only just. That's two examples, not evidence. The threshold should come from measuring false hits and missed hits on labelled pairs, which is the next step. From Python, it's `llm.explain(request)`.
+
+## The labelled pairs
+
+A threshold can't be chosen by looking at two examples, so the cache needs data where the right answer is known. [datasets/pairs.jsonl](datasets/pairs.jsonl) has 147 question pairs I labelled by hand, each with one label: would a cached answer to the first question be a correct answer to the second?
+
+```console
+$ semantic-cache dataset
+147 pairs: 81 with the same answer, 66 with different answers
+```
+
+| kind | answer | pairs | example |
+|---|---|---|---|
+| paraphrase | same | 74 | "How do I exit vim?" / "how to quit vim" |
+| typo | same | 7 | "How do I contact customer support?" / "how do I contact custmer suport" |
+| near-miss | different | 52 | "How do I undo the last git commit?" / "How do I undo the last git push?" |
+| related | different | 10 | "Who wrote Pride and Prejudice?" / "When was Pride and Prejudice written?" |
+| unrelated | different | 4 | a sanity check |
+
+They're spread over four domains: customer support (39), everyday questions (39), programming (38) and travel (31). The near-misses are the point. They're where a cache gets it wrong, and they're written to look as alike as real ones do: Australia vs Austria, docker `ps` vs `ps -a`, a power bank in hand vs checked luggage.
+
+147 pairs is small, and I wrote both sides of every pair, so my phrasing is all over it. [docs/dataset.md](docs/dataset.md) explains how to label a pair and add more. Near-misses from real traffic would make the measurements far more trustworthy than anything else would.
 
 ## Embeddings
 
