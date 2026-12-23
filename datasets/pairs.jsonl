@@ -1,0 +1,78 @@
+{"id": "support-001", "a": "How do I reset my password?", "b": "forgot my password, what now", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-002", "a": "How do I reset my password?", "b": "how do i reset my pasword", "same": true, "kind": "typo", "domain": "support"}
+{"id": "support-003", "a": "How do I cancel my order?", "b": "How do I cancel my subscription?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-004", "a": "How do I cancel my order?", "b": "I want to cancel an order I placed yesterday", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-005", "a": "Can I change my delivery address after ordering?", "b": "How do I change the delivery address on an order I already placed?", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-006", "a": "Can I change my delivery address after ordering?", "b": "How do I change the address on my account?", "same": false, "kind": "near-miss", "domain": "support", "note": "the account address doesn't change orders already placed"}
+{"id": "support-007", "a": "What are your opening hours?", "b": "when are you open", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-008", "a": "What are your opening hours?", "b": "What are your opening hours on Christmas Day?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-009", "a": "How long does shipping take?", "b": "how many days does delivery usually take", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-010", "a": "How long does shipping take to Germany?", "b": "How long does shipping take to Canada?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-011", "a": "Do you ship internationally?", "b": "can you deliver outside the country", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-012", "a": "How do I return an item?", "b": "what's your return process", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-013", "a": "How do I return an item?", "b": "How do I return an item I bought in one of your stores?", "same": false, "kind": "near-miss", "domain": "support", "note": "in-store returns usually work differently from online ones"}
+{"id": "support-014", "a": "What is your refund policy?", "b": "how long do refunds take to show up", "same": false, "kind": "related", "domain": "support"}
+{"id": "support-015", "a": "Can I pay with PayPal?", "b": "do you accept paypal", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-016", "a": "Can I pay with PayPal?", "b": "Can I pay with Apple Pay?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-017", "a": "How do I delete my account?", "b": "How do I deactivate my account temporarily?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-018", "a": "How do I delete my account?", "b": "i want to close my account permanently", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-019", "a": "How do I update my credit card?", "b": "how to change the card I pay with", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-020", "a": "Why was I charged twice?", "b": "I see two charges for the same order", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-021", "a": "Why was I charged twice?", "b": "Why was I charged after cancelling?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-022", "a": "How do I contact customer support?", "b": "how can i talk to a human", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-023", "a": "How do I contact customer support?", "b": "how do I contact custmer suport", "same": true, "kind": "typo", "domain": "support"}
+{"id": "support-024", "a": "Is there a student discount?", "b": "Is there a discount for seniors?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-025", "a": "Is there a student discount?", "b": "do students get money off", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-026", "a": "How do I track my order?", "b": "where's my package", "same": true, "kind": "paraphrase", "domain": "support", "note": "a generic answer (use the tracking link in the email) works for both"}
+{"id": "support-027", "a": "How do I track my order?", "b": "How do I track a return?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-028", "a": "Can I upgrade my plan in the middle of the month?", "b": "can I switch to a higher plan mid-cycle", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-029", "a": "Can I upgrade my plan in the middle of the month?", "b": "Can I downgrade my plan in the middle of the month?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-030", "a": "How do I turn on two-factor authentication?", "b": "how to enable 2FA", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-031", "a": "How do I turn on two-factor authentication?", "b": "How do I turn off two-factor authentication?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-032", "a": "Does the warranty cover water damage?", "b": "Does the warranty cover a cracked screen?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-033", "a": "How do I unsubscribe from your emails?", "b": "stop sending me marketing emails", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-034", "a": "How do I unsubscribe from your emails?", "b": "How do I reset my password?", "same": false, "kind": "unrelated", "domain": "support"}
+{"id": "support-035", "a": "What is your refund policy?", "b": "whats ur refund polcy", "same": true, "kind": "typo", "domain": "support"}
+{"id": "support-036", "a": "Can I get an invoice for my order?", "b": "I need a receipt with VAT for my purchase", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-037", "a": "Can I change my username?", "b": "Can I change my email address?", "same": false, "kind": "near-miss", "domain": "support"}
+{"id": "support-038", "a": "My order arrived damaged, what do I do?", "b": "the item i received is broken, what now", "same": true, "kind": "paraphrase", "domain": "support"}
+{"id": "support-039", "a": "How do I add a second user to my account?", "b": "What does a second user cost?", "same": false, "kind": "related", "domain": "support"}
+{"id": "general-001", "a": "How many ounces are in a cup?", "b": "how many oz in one cup", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-002", "a": "How many ounces are in a cup?", "b": "How many ounces are in a pint?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-003", "a": "How long should I boil an egg for a soft yolk?", "b": "how long to boil a soft boiled egg", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-004", "a": "How long should I boil an egg for a soft yolk?", "b": "How long should I boil an egg for a hard yolk?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-005", "a": "What's the capital of Australia?", "b": "capital city of australia", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-006", "a": "What's the capital of Australia?", "b": "What's the capital of Austria?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-007", "a": "What's the capital of Australia?", "b": "What's the largest city in Australia?", "same": false, "kind": "near-miss", "domain": "general", "note": "Canberra vs Sydney"}
+{"id": "general-008", "a": "How do I convert Celsius to Fahrenheit?", "b": "formula to go from C to F", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-009", "a": "How do I convert Celsius to Fahrenheit?", "b": "How do I convert Fahrenheit to Celsius?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-010", "a": "Who wrote Pride and Prejudice?", "b": "pride and prejudice author", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-011", "a": "Who wrote Pride and Prejudice?", "b": "When was Pride and Prejudice written?", "same": false, "kind": "related", "domain": "general"}
+{"id": "general-012", "a": "How many days are in a leap year?", "b": "how many days does a leap year have", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-013", "a": "Is 2027 a leap year?", "b": "Is 2028 a leap year?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-014", "a": "What time zone is Berlin in?", "b": "berlin timezone", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-015", "a": "What time is it in Berlin?", "b": "What time zone is Berlin in?", "same": false, "kind": "related", "domain": "general", "note": "the current time changes by the second; never cache it"}
+{"id": "general-016", "a": "How do I get a red wine stain out of a carpet?", "b": "removing red wine from carpet", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-017", "a": "How do I get a red wine stain out of a carpet?", "b": "How do I get a red wine stain out of a white shirt?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-018", "a": "How many calories are in a banana?", "b": "calories in one banana", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-019", "a": "How many calories are in a banana?", "b": "How much protein is in a banana?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-020", "a": "What's the boiling point of water?", "b": "at what temperature does water boil", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-021", "a": "What's the boiling point of water at high altitude?", "b": "What's the boiling point of water?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-022", "a": "How far is the Moon from Earth?", "b": "distance between earth and moon", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-023", "a": "How far is the Moon from Earth?", "b": "How far is the Sun from Earth?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-024", "a": "How do I tie a tie?", "b": "how to tie a necktie", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-025", "a": "How do I tie a tie?", "b": "how do i tye a tei", "same": true, "kind": "typo", "domain": "general"}
+{"id": "general-026", "a": "What's a good substitute for buttermilk?", "b": "what can i use instead of buttermilk", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-027", "a": "What's a good substitute for buttermilk?", "b": "What's a good substitute for butter?", "same": false, "kind": "near-miss", "domain": "general"}
+{"id": "general-028", "a": "Is it safe to eat raw cookie dough?", "b": "can you eat cookie dough raw", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-029", "a": "How much water should I drink a day?", "b": "how many litres of water per day", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-030", "a": "How do I unclog a drain without chemicals?", "b": "How do I unclog a drain?", "same": false, "kind": "near-miss", "domain": "general", "note": "a general answer may well suggest drain cleaner"}
+{"id": "general-031", "a": "What's the difference between weather and climate?", "b": "weather vs climate", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-032", "a": "Why is the sky blue?", "b": "what makes the sky look blue", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-033", "a": "Why is the sky blue?", "b": "Why are sunsets red?", "same": false, "kind": "related", "domain": "general"}
+{"id": "general-034", "a": "How do I clean a cast iron pan?", "b": "cleaning a cast iron skillet", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-035", "a": "How do I clean a cast iron pan?", "b": "How do I season a cast iron pan?", "same": false, "kind": "related", "domain": "general"}
+{"id": "general-036", "a": "How many teaspoons are in a tablespoon?", "b": "how many tsp in a tbsp", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-037", "a": "What's the best way to learn a language?", "b": "How do I get a refund?", "same": false, "kind": "unrelated", "domain": "general"}
+{"id": "general-038", "a": "Who painted the Mona Lisa?", "b": "mona lisa painter", "same": true, "kind": "paraphrase", "domain": "general"}
+{"id": "general-039", "a": "Who painted the Mona Lisa?", "b": "Where is the Mona Lisa?", "same": false, "kind": "related", "domain": "general"}

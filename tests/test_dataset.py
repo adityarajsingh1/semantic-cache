@@ -77,3 +77,12 @@ def test_summarize():
     assert (s.pairs, s.same) == (2, 1)
     assert s.by_kind == {"paraphrase": 1, "near-miss": 1}
     assert s.by_domain == {"support": 1, "tech": 1}
+
+
+def test_the_shipped_pairs_load():
+    pairs = load_pairs()
+    s = summarize(pairs)
+    assert s.pairs >= 50
+    # both labels are well represented, and so are the hard different-answer pairs
+    assert 0.3 < s.same / s.pairs < 0.7
+    assert s.by_kind.get("near-miss", 0) >= 20
