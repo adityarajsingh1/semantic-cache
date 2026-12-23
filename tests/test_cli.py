@@ -45,3 +45,19 @@ def test_errors_are_reported_plainly(tmp_path, capsys):
     assert capsys.readouterr().err.startswith("error: ")
     assert main(["--embedder", "nope", "similarity", "a", "b"]) == 1
     assert "no embedder called 'nope'" in capsys.readouterr().err
+
+
+def test_dataset(capsys):
+    assert main(["dataset"]) == 0
+    out = capsys.readouterr().out
+    first = out.splitlines()[0]
+    assert first.endswith("with different answers") and "with the same answer" in first
+    assert "| near-miss | different |" in out
+    assert "| support |" in out
+
+
+def test_dataset_problems_are_reported(tmp_path, capsys):
+    path = tmp_path / "pairs.jsonl"
+    path.write_text('{"id": "x"}\n')
+    assert main(["dataset", "--pairs", str(path)]) == 1
+    assert "pairs.jsonl:1: missing field(s)" in capsys.readouterr().err

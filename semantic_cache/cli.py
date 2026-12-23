@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from semantic_cache import __version__
+from semantic_cache.dataset import DEFAULT_PATH, DIFFERENT_KINDS, SAME_KINDS, load_pairs, summarize
 from semantic_cache.embedders import available_embedders, get_embedder, similarity
 from semantic_cache.providers import Completion, Request
 from semantic_cache.semantic import DEFAULT_THRESHOLD, SemanticCache
@@ -32,6 +33,19 @@ def explain_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def dataset_cmd(args: argparse.Namespace) -> int:
+    s = summarize(load_pairs(args.pairs))
+    print(f"{s.pairs} pairs: {s.same} with the same answer, {s.pairs - s.same} with different answers\n")
+    print("| kind | answer | pairs |\n|---|---|---|")
+    for kind in SAME_KINDS + DIFFERENT_KINDS:
+        label = "same" if kind in SAME_KINDS else "different"
+        print(f"| {kind} | {label} | {s.by_kind.get(kind, 0)} |")
+    print("\n| domain | pairs |\n|---|---|")
+    for domain, n in sorted(s.by_domain.items(), key=lambda kv: (-kv[1], kv[0])):
+        print(f"| {domain} | {n} |")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="semantic-cache",
@@ -52,6 +66,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     p.add_argument("-k", type=int, default=3, help="how many of the closest questions to show (default 3)")
     p.set_defaults(func=explain_cmd)
+
+    p = sub.add_parser("dataset", help="check a labelled pairs file and count it by kind and domain")
+    p.add_argument("--pairs", default=str(DEFAULT_PATH), help="the JSONL file (default: the built-in pairs)")
+    p.set_defaults(func=dataset_cmd)
 
     args = parser.parse_args(argv)
     try:
