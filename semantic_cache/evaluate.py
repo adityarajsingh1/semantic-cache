@@ -100,3 +100,38 @@ def at_threshold(scored: Sequence[Scored], threshold: float, name: str = "semant
 def exact_baseline(pairs: Sequence[Pair]) -> Result:
     """What the exact cache would do: serve only when the normalized questions are identical."""
     return _result("exact", None, pairs, [normalize(p.a) == normalize(p.b) for p in pairs])
+
+
+def sweep(scored: Sequence[Scored], thresholds: Sequence[float] | None = None) -> list[Result]:
+    """Results at each threshold, lowest first; by default 0.50 to 1.00 in steps of 0.05."""
+    if thresholds is None:
+        thresholds = [round(0.5 + 0.05 * i, 2) for i in range(11)]
+    return [at_threshold(scored, t) for t in sorted(thresholds)]
+
+
+def best_threshold(scored: Sequence[Scored], max_false_hit_rate: float = 0.01) -> Result:
+    """The lowest threshold, and so the most hits, whose false-hit rate stays within the limit.
+
+    Every similarity in the data is a candidate. If no threshold that serves anything keeps within
+    the limit, the result serves nothing: a threshold just above the highest similarity.
+    """
+    if not 0.0 <= max_false_hit_rate <= 1.0:
+        raise ValueError("max_false_hit_rate is a share, between 0 and 1")
+    candidates = sorted({s.similarity for s in scored})
+    for t in candidates:
+        r = at_threshold(scored, t)
+        if r.false_hit_rate <= max_false_hit_rate:
+            return r
+    return at_threshold(scored, (candidates[-1] if candidates else 1.0) + 1e-6)
+
+
+def separation(scored: Sequence[Scored]) -> float:
+    """The chance that a random same-answer pair scores higher than a random different-answer pair
+    (ties count half): the area under the ROC curve. 1.0 means some threshold separates them
+    perfectly, 0.5 is no better than chance, and below 0.5 the scores point the wrong way."""
+    same = np.array([s.similarity for s in scored if s.pair.same])
+    different = np.array([s.similarity for s in scored if not s.pair.same])
+    if not len(same) or not len(different):
+        raise ValueError("need pairs with both labels")
+    diff = same[:, None] - different[None, :]
+    return float(((diff > 0).sum() + 0.5 * (diff == 0).sum()) / diff.size)

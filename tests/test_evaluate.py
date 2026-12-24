@@ -3,7 +3,15 @@ import pytest
 
 from semantic_cache.dataset import Pair, load_pairs
 from semantic_cache.embedders import HashingEmbedder
-from semantic_cache.evaluate import Scored, at_threshold, exact_baseline, score_pairs
+from semantic_cache.evaluate import (
+    Scored,
+    at_threshold,
+    best_threshold,
+    exact_baseline,
+    score_pairs,
+    separation,
+    sweep,
+)
 
 
 def pair(i, same, kind, a="q", b=None):
@@ -61,3 +69,37 @@ def test_on_the_shipped_pairs():
     assert ((sims >= -1.0) & (sims <= 1.0 + 1e-6)).all()
     r = at_threshold(scored, 0.85)
     assert r.same_pairs + r.different_pairs == len(scored)
+
+
+def test_sweep():
+    results = sweep(SCORED, [0.95, 0.5])
+    assert [r.threshold for r in results] == [0.5, 0.95]
+    assert [r.hits for r in results] == [3, 1]
+    default = sweep(SCORED)
+    assert [r.threshold for r in default][:3] == [0.5, 0.55, 0.6] and default[-1].threshold == 1.0
+
+
+def test_best_threshold_takes_the_most_hits_within_the_limit():
+    r = best_threshold(SCORED, max_false_hit_rate=0.34)
+    # 0.6 would also serve the 0.92 near-miss, but that's one false hit in three, within 0.34
+    assert (r.threshold, r.hits, r.false_hits) == (0.6, 3, 1)
+    strict = best_threshold(SCORED, max_false_hit_rate=0.0)
+    assert (strict.threshold, strict.hits, strict.false_hits) == (0.95, 1, 0)
+
+
+def test_best_threshold_can_serve_nothing():
+    scored = [Scored(pair(1, True, "paraphrase"), 0.3), Scored(pair(2, False, "near-miss"), 0.9)]
+    r = best_threshold(scored, max_false_hit_rate=0.0)
+    assert (r.hits, r.false_hits) == (0, 0) and r.threshold > 0.9
+    with pytest.raises(ValueError):
+        best_threshold(scored, max_false_hit_rate=2)
+
+
+def test_separation():
+    assert separation(SCORED) == pytest.approx(7 / 9)  # (0.9, 0.6, 0.95) vs (0.92, 0.5, 0.1)
+    flipped = [Scored(pair(1, True, "paraphrase"), 0.2), Scored(pair(2, False, "near-miss"), 0.8)]
+    assert separation(flipped) == 0.0
+    tied = [Scored(pair(1, True, "paraphrase"), 0.5), Scored(pair(2, False, "near-miss"), 0.5)]
+    assert separation(tied) == 0.5
+    with pytest.raises(ValueError):
+        separation(SCORED[:3])
