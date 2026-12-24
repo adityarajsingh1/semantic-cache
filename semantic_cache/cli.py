@@ -10,6 +10,7 @@ from pathlib import Path
 from semantic_cache import __version__
 from semantic_cache.dataset import DEFAULT_PATH, DIFFERENT_KINDS, SAME_KINDS, load_pairs, summarize
 from semantic_cache.embedders import available_embedders, get_embedder, similarity
+from semantic_cache.evaluate import Result
 from semantic_cache.providers import Completion, Request
 from semantic_cache.semantic import DEFAULT_THRESHOLD, SemanticCache
 
@@ -46,6 +47,49 @@ def dataset_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def _pct(x: float | None) -> str:
+    return "-" if x is None else f"{x:.0%}"
+
+
+def _row(r: Result) -> str:
+    t = "exact" if r.threshold is None else f"{r.threshold:.2f}"
+    return (
+        f"| {t} | {r.hits}/{r.same_pairs} ({_pct(r.hit_rate)}) "
+        f"| {r.false_hits}/{r.different_pairs} ({_pct(r.false_hit_rate)}) | {_pct(r.precision)} |"
+    )
+
+
+def evaluate_cmd(args: argparse.Namespace) -> int:
+    from semantic_cache.evaluate import (
+        at_threshold,
+        best_threshold,
+        exact_baseline,
+        score_pairs,
+        separation,
+        sweep,
+    )
+
+    pairs = load_pairs(args.pairs)
+    scored = score_pairs(pairs, get_embedder(args.embedder))
+    print(f"{len(pairs)} labelled pairs, embedder: {args.embedder}")
+    print(f"separation (chance a same pair outscores a different one): {separation(scored):.2f}\n")
+    print("| threshold | hits (same pairs served) | false hits (different pairs served) | precision |")
+    print("|---|---|---|---|")
+    print(_row(exact_baseline(pairs)))
+    for r in sweep(scored):
+        print(_row(r))
+    best = best_threshold(scored, args.max_false_hits)
+    print(f"\nmost hits with false hits at or under {args.max_false_hits:.0%}:")
+    print(_row(best))
+    chosen = at_threshold(scored, args.threshold)
+    print(f"\nby kind at threshold {args.threshold:g} (share of pairs whose cached answer is served):")
+    print("| kind | should be served? | served |\n|---|---|---|")
+    for kind, k in chosen.by_kind.items():
+        should = "yes" if kind in SAME_KINDS else "no"
+        print(f"| {kind} | {should} | {k.served}/{k.pairs} ({_pct(k.served_rate)}) |")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="semantic-cache",
@@ -66,6 +110,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     p.add_argument("-k", type=int, default=3, help="how many of the closest questions to show (default 3)")
     p.set_defaults(func=explain_cmd)
+
+    p = sub.add_parser("evaluate", help="measure hits and false hits on the labelled pairs")
+    p.add_argument("--pairs", default=str(DEFAULT_PATH), help="the JSONL file (default: the built-in pairs)")
+    p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD, help="for the by-kind table")
+    p.add_argument(
+        "--max-false-hits", type=float, default=0.01, metavar="SHARE", help="false-hit limit (default 0.01)"
+    )
+    p.set_defaults(func=evaluate_cmd)
 
     p = sub.add_parser("dataset", help="check a labelled pairs file and count it by kind and domain")
     p.add_argument("--pairs", default=str(DEFAULT_PATH), help="the JSONL file (default: the built-in pairs)")

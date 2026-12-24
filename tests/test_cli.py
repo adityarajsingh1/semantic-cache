@@ -61,3 +61,31 @@ def test_dataset_problems_are_reported(tmp_path, capsys):
     path.write_text('{"id": "x"}\n')
     assert main(["dataset", "--pairs", str(path)]) == 1
     assert "pairs.jsonl:1: missing field(s)" in capsys.readouterr().err
+
+
+def test_evaluate(capsys):
+    assert main(["evaluate"]) == 0
+    out = capsys.readouterr().out
+    lines = out.splitlines()
+    assert lines[0].endswith("labelled pairs, embedder: hashing")
+    assert lines[1].startswith("separation (chance a same pair outscores a different one): 0.")
+    assert "| exact | 0/" in out
+    assert "| 0.50 |" in out and "| 1.00 |" in out
+    assert "most hits with false hits at or under 1%:" in out
+    assert "by kind at threshold 0.85" in out
+    assert "| near-miss | no |" in out
+
+
+def test_evaluate_options(tmp_path, capsys):
+    path = tmp_path / "pairs.jsonl"
+    path.write_text(
+        '{"id": "t-001", "a": "reset my password", "b": "reset my pasword", "same": true, '
+        '"kind": "typo", "domain": "t"}\n'
+        '{"id": "t-002", "a": "cancel my order", "b": "cancel my subscription", "same": false, '
+        '"kind": "near-miss", "domain": "t"}\n'
+    )
+    assert main(["evaluate", "--pairs", str(path), "--threshold", "0.5", "--max-false-hits", "1"]) == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[0] == "2 labelled pairs, embedder: hashing"
+    assert "by kind at threshold 0.5" in out
+    assert "| typo | yes | 1/1 (100%) |" in out
