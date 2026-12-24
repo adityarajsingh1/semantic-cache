@@ -18,7 +18,9 @@ Just started. What exists so far:
 
 - **147 hand-labelled question pairs** saying whether one cached answer is right for both questions, a third of them near-misses that look alike but need different answers. `semantic-cache dataset` checks and counts them.
 
-The default threshold (0.85) is still a cautious guess, not a measured value. Measuring hit rate and false hits on the pairs, which should replace it, comes next.
+- **Measurements** on those pairs (`semantic-cache evaluate`): hits, false hits and precision at each threshold, and the best threshold under a false-hit limit.
+
+**The measurements say the built-in embedder shouldn't be used for semantic matching.** On my pairs it gives similar questions with different answers *higher* scores than real rewordings, so at every threshold it serves more wrong answers than right ones. The numbers are [below](#how-well-it-works). Until a real embedding model is plugged in, the exact cache is the safe choice. Testing a real model is the next thing I want to do: this environment can't download one.
 
 ## Trying it
 
@@ -68,7 +70,7 @@ miss: the closest cached question scores 0.828, below the threshold 0.85
   0.571  'How do I cancel my order?', cached 0s ago
 ```
 
-Those two misses pull in opposite directions. The first is right: a different question that looks alike. The second is a typo of a cached question, and the cache should have served it. Lowering the threshold to 0.8 fixes the typo and still keeps the subscription question out, but only just. That's two examples, not evidence. The threshold should come from measuring false hits and missed hits on labelled pairs, which is the next step. From Python, it's `llm.explain(request)`.
+Those two misses pull in opposite directions. The first is right: a different question that looks alike. The second is a typo of a cached question, and the cache should have served it. Lowering the threshold to 0.8 fixes the typo and still keeps the subscription question out, but only just. Measured on all the pairs, 0.8 turns out to be a bad idea: it serves a wrong answer for half of the different-answer pairs ([below](#how-well-it-works)). From Python, it's `llm.explain(request)`.
 
 ## The labelled pairs
 
@@ -91,6 +93,46 @@ They're spread over four domains: customer support (39), everyday questions (39)
 
 147 pairs is small, and I wrote both sides of every pair, so my phrasing is all over it. [docs/dataset.md](docs/dataset.md) explains how to label a pair and add more. Near-misses from real traffic would make the measurements far more trustworthy than anything else would.
 
+## How well it works
+
+`semantic-cache evaluate` treats each labelled pair as a one-entry cache: the answer to the first question is cached, and the second is asked. At a threshold, serving the answer for a same-answer pair is a **hit**, and serving it for a different-answer pair is a **false hit**: a wrong answer sent to a user. These are rates over the 147 pairs, not over traffic.
+
+```console
+$ semantic-cache evaluate
+147 labelled pairs, embedder: hashing
+separation (chance a same pair outscores a different one): 0.14
+```
+
+| threshold | hits (same pairs served) | false hits (different pairs served) | precision |
+|---|---|---|---|
+| exact match | 0/81 (0%) | 0/66 (0%) | - |
+| 0.50 | 23/81 (28%) | 58/66 (88%) | 28% |
+| 0.60 | 10/81 (12%) | 53/66 (80%) | 16% |
+| 0.70 | 6/81 (7%) | 46/66 (70%) | 12% |
+| 0.80 | 4/81 (5%) | 34/66 (52%) | 11% |
+| 0.85 (the default) | 2/81 (2%) | 19/66 (29%) | 10% |
+| 0.90 | 0/81 (0%) | 2/66 (3%) | 0% |
+| 0.95 | 0/81 (0%) | 0/66 (0%) | - |
+
+At 0.85, by kind:
+
+| kind | should be served? | served |
+|---|---|---|
+| paraphrase | yes | 0/74 (0%) |
+| typo | yes | 2/7 (29%) |
+| near-miss | no | 19/52 (37%) |
+| related | no | 0/10 (0%) |
+| unrelated | no | 0/4 (0%) |
+
+What I take from it:
+
+- **The hashing embedder is worse than useless here.** A separation of 0.14 means a random different-answer pair outscores a random same-answer pair about 86% of the time. Chance would be 50%. There's no threshold where it helps: wherever it serves anything, most of what it serves is wrong. Asked for at most 1% false hits, the best it can do is a threshold of 0.92, which serves nothing.
+- **That's what a word-overlap embedder should do on this data.** The near-misses are written to share almost every word ("cancel my order" / "cancel my subscription"), and real paraphrases often share almost none ("how do I exit vim" / "how to quit vim"). Measuring word overlap rewards exactly the wrong pairs.
+- **The exact cache serves nothing on these pairs**, because the dataset leaves out questions that are identical once normalized. On real traffic it would catch exact repeats, and it never serves a wrong answer.
+- **What would fix it is a real embedding model**, which places questions by meaning rather than by words. I'd expect one to separate paraphrases from unrelated questions well, and to still struggle with some near-misses. But I haven't measured that, because this environment can't download models. `--embedder` takes any registered embedder, so running the same table for one is a single command.
+
+Some caveats. 147 pairs is small, and I wrote both sides of every pair. The dataset is deliberately hard: real traffic has more easy repeats and fewer near-misses than this. So these numbers say which embedder to trust, not what hit rate a real deployment would get. That's what the replay benchmark is for.
+
 ## Embeddings
 
 To find questions that mean the same thing, each question becomes a vector, and similar questions should get vectors pointing the same way. The default `HashingEmbedder` hashes words, word pairs and pieces of words into a 4,096-number vector. It needs no model download, no training and no network, and the same text gives the same vector in any process, so a saved cache keeps working.
@@ -105,7 +147,7 @@ It's a weak notion of meaning, and these real scores show where it breaks:
 | How do I reset my password? | What's the weather in Berlin? | 0.00 |
 | How do I cancel my order? | How do I cancel my subscription? | **0.78** |
 
-Typos and rewordings that share words score well. But the last row is the trap this project is about: two questions that differ in one word, need different answers, and score higher than real rewordings. No threshold separates those cases cleanly, so the plan is to measure on labelled pairs instead of guessing, and to let a real embedding model plug in through the same interface:
+Typos and rewordings that share words score well. But the last row is the trap this project is about: two questions that differ in one word, need different answers, and score higher than real rewordings. No threshold separates those cases, as the [measurements](#how-well-it-works) show. A real embedding model plugs in through the same interface:
 
 ```python
 from semantic_cache.embedders import register_embedder
