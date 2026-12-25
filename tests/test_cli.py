@@ -89,3 +89,23 @@ def test_evaluate_options(tmp_path, capsys):
     assert out.splitlines()[0] == "2 labelled pairs, embedder: hashing"
     assert "by kind at threshold 0.5" in out
     assert "| typo | yes | 1/1 (100%) |" in out
+
+
+def test_replay_simulated(capsys):
+    assert main(["replay", "--requests", "200"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("200 simulated requests (seed 0, skew 1) from the labelled pairs")
+    assert (
+        "assumed: $1/$4 per million input/output tokens, 300 tokens an answer, 800 ms a provider call" in out
+    )
+    assert "| no cache | 200 | 0% | 0 (0%) |" in out
+    assert "| exact | " in out and "| semantic 0.85 (hashing) | " in out
+
+
+def test_replay_a_log(tmp_path, capsys):
+    path = tmp_path / "log.jsonl"
+    path.write_text('{"question": "hi"}\n{"question": "Hi!"}\n')
+    assert main(["replay", "--log", str(path), "--provider-ms", "100"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith(f"2 requests from {path}")
+    assert "| exact | 1 | 50% | unknown |" in out

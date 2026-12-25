@@ -139,7 +139,10 @@ class Report:
 
     @property
     def saving(self) -> float:
-        return 1 - self.cost / self.cost_without_cache if self.cost_without_cache else 0.0
+        if not self.cost_without_cache:
+            return 0.0
+        saving = 1 - self.cost / self.cost_without_cache
+        return 0.0 if abs(saving) < 1e-9 else saving  # no "-0%" from rounding
 
     def latency(self, q: float) -> float:
         return float(np.percentile(self.latencies_ms, q)) if self.latencies_ms else 0.0

@@ -19,6 +19,7 @@ Just started. What exists so far:
 - **147 hand-labelled question pairs** saying whether one cached answer is right for both questions, a third of them near-misses that look alike but need different answers. `semantic-cache dataset` checks and counts them.
 
 - **Measurements** on those pairs (`semantic-cache evaluate`): hits, false hits and precision at each threshold, and the best threshold under a false-hit limit.
+- **A replay benchmark** (`semantic-cache replay`) that runs a traffic log through no cache, the exact cache and the semantic cache, and counts provider calls, wrong answers, cost and latency. Prices and provider latency are assumptions, and are labelled as such.
 
 **The measurements say the built-in embedder shouldn't be used for semantic matching.** On my pairs it gives similar questions with different answers *higher* scores than real rewordings, so at every threshold it serves more wrong answers than right ones. The numbers are [below](#how-well-it-works). Until a real embedding model is plugged in, the exact cache is the safe choice. Testing a real model is the next thing I want to do: this environment can't download one.
 
@@ -132,6 +133,33 @@ What I take from it:
 - **What would fix it is a real embedding model**, which places questions by meaning rather than by words. I'd expect one to separate paraphrases from unrelated questions well, and to still struggle with some near-misses. But I haven't measured that, because this environment can't download models. `--embedder` takes any registered embedder, so running the same table for one is a single command.
 
 Some caveats. 147 pairs is small, and I wrote both sides of every pair. The dataset is deliberately hard: real traffic has more easy repeats and fewer near-misses than this. So these numbers say which embedder to trust, not what hit rate a real deployment would get. That's what the replay benchmark is for.
+
+## What it saves
+
+The pairs say whether matching is right. The replay says what that's worth on a stream of requests. `semantic-cache replay` takes a JSONL log (`{"question": ..., "intent": ...}` per line, where requests with the same intent share an answer) and runs it through no cache, the exact cache and the semantic cache. Without a log, it makes one up from the labelled pairs. Questions the pairs say share an answer become one intent with several phrasings. Requests pick an intent with a Zipf-like popularity, so a few questions make up most of the traffic, and then a phrasing at random.
+
+```console
+$ semantic-cache replay
+500 simulated requests (seed 0, skew 1) from the labelled pairs
+assumed: $1/$4 per million input/output tokens, 300 tokens an answer, 800 ms a provider call
+```
+
+| cache | provider calls | hit rate | wrong answers | cost (assumed) | saving | median / p95 latency |
+|---|---|---|---|---|---|---|
+| no cache | 500 | 0% | 0 (0%) | $0.604 | 0% | 800 / 800 ms |
+| exact | 132 | 74% | 0 (0%) | $0.160 | 74% | 0.01 / 800 ms |
+| semantic 0.85 (hashing) | 125 | 75% | 30 (6%) | $0.151 | 75% | 0.02 / 801 ms |
+
+The prices, the answer length and the 800 ms per call are made up (change them with `--input-price`, `--output-price`, `--answer-tokens` and `--provider-ms`). The lookup times are measured. So are the counts, but on made-up traffic.
+
+What it shows:
+
+- **Most of the saving is from exact repeats.** On this log the exact cache already avoids three calls in four, and a hit takes about 10 microseconds instead of a provider round trip.
+- **The semantic cache saves 7 more calls and serves 30 wrong answers to get them.** That's one more point of saving, paid for with 6% of all requests getting another question's answer.
+- **A wrong match doesn't fix itself.** The 30 wrong answers came from just 7 questions, and none of those 7 ever reached the model: the first time each was asked, it matched a look-alike, so its own answer was never cached, and every later ask got the look-alike's answer again. A TTL limits how long that goes on, but it's the main reason a false hit costs more than a miss.
+- **The p95 latency is a provider call for every cache**, because more than 5% of requests miss. A cache cuts average latency, not the worst case.
+
+These numbers depend on the made-up traffic: more requests or a steeper skew raise everyone's hit rate (2,000 requests give the exact cache 89%), and `--skew 0.5` lowers it to 62%. The comparison between the caches held up in every setting I tried. A real log, with `--log`, is the only way to get numbers for a real app.
 
 ## Embeddings
 

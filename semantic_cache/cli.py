@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from semantic_cache import __version__
+from semantic_cache.cache import Cache
 from semantic_cache.dataset import DEFAULT_PATH, DIFFERENT_KINDS, SAME_KINDS, load_pairs, summarize
 from semantic_cache.embedders import available_embedders, get_embedder, similarity
 from semantic_cache.evaluate import Result
@@ -90,6 +91,40 @@ def evaluate_cmd(args: argparse.Namespace) -> int:
     return 0
 
 
+def replay_cmd(args: argparse.Namespace) -> int:
+    from semantic_cache.cache import ExactCache
+    from semantic_cache.replay import Assumptions, compare, load_log, simulate_traffic
+
+    a = Assumptions(args.input_price, args.output_price, args.answer_tokens, args.provider_ms)
+    if args.log:
+        log = load_log(args.log)
+        print(f"{len(log)} requests from {args.log}")
+    else:
+        log = simulate_traffic(load_pairs(args.pairs), args.requests, args.skew, args.seed)
+        print(f"{len(log)} simulated requests (seed {args.seed}, skew {args.skew:g}) from the labelled pairs")
+    print(
+        f"assumed: ${a.input_price:g}/${a.output_price:g} per million input/output tokens, "
+        f"{a.answer_tokens} tokens an answer, {a.provider_ms:g} ms a provider call\n"
+    )
+    embedder = get_embedder(args.embedder)
+    caches: dict[str, Callable[[], Cache | None]] = {
+        "no cache": lambda: None,
+        "exact": ExactCache,
+        f"semantic {args.threshold:g} ({args.embedder})": lambda: SemanticCache(
+            embedder, threshold=args.threshold
+        ),
+    }
+    print("| cache | provider calls | hit rate | wrong answers | cost (assumed) | saving | median / p95 |")
+    print("|---|---|---|---|---|---|---|")
+    for r in compare(log, caches, a):
+        wrong = "unknown" if r.wrong_hits is None else f"{r.wrong_hits} ({_pct(r.wrong_rate)})"
+        print(
+            f"| {r.name} | {r.provider_calls} | {_pct(r.hit_rate)} | {wrong} "
+            f"| ${r.cost:.3f} | {_pct(r.saving)} | {r.latency(50):.2f} / {r.latency(95):.0f} ms |"
+        )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="semantic-cache",
@@ -118,6 +153,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--max-false-hits", type=float, default=0.01, metavar="SHARE", help="false-hit limit (default 0.01)"
     )
     p.set_defaults(func=evaluate_cmd)
+
+    p = sub.add_parser(
+        "replay", help="replay traffic through no cache, the exact cache and the semantic cache"
+    )
+    p.add_argument("--log", help="a JSONL log of {question, intent}; default: simulate one from the pairs")
+    p.add_argument("--pairs", default=str(DEFAULT_PATH), help="the pairs to simulate traffic from")
+    p.add_argument("--requests", type=int, default=500, help="simulated requests (default 500)")
+    p.add_argument("--skew", type=float, default=1.0, help="how much popular questions dominate (default 1)")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD, help="for the semantic cache")
+    p.add_argument("--input-price", type=float, default=1.0, help="USD per million input tokens (assumed: 1)")
+    p.add_argument(
+        "--output-price", type=float, default=4.0, help="USD per million output tokens (assumed: 4)"
+    )
+    p.add_argument("--answer-tokens", type=int, default=300, help="tokens in an answer (assumed: 300)")
+    p.add_argument("--provider-ms", type=float, default=800.0, help="ms a provider call takes (assumed: 800)")
+    p.set_defaults(func=replay_cmd)
 
     p = sub.add_parser("dataset", help="check a labelled pairs file and count it by kind and domain")
     p.add_argument("--pairs", default=str(DEFAULT_PATH), help="the JSONL file (default: the built-in pairs)")
